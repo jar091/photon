@@ -121,6 +121,10 @@ class KokkosThread
     if (cudaGetDeviceCount(&device_count) != cudaSuccess || device_count <= 0)
       throw std::runtime_error("no CUDA device found");
 #endif
+#if defined(KOKKOS_ENABLE_SYCL)
+    if (sycl::device::get_devices(sycl::info::device_type::gpu).empty())
+      throw std::runtime_error("no SYCL GPU found");
+#endif
 
     if (!Kokkos::is_initialized()) {
       Kokkos::InitializationSettings settings;

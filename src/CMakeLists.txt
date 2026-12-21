@@ -1,5 +1,13 @@
 add_library(anari_library_photon SHARED)
-set_target_properties(anari_library_photon PROPERTIES OUTPUT_NAME "anari_library_photon")
+# Name of the ANARI library: builds for different processors (e.g. photon and
+# photon_sycl) can be installed next to each other.
+set(PHOTON_LIBRARY_NAME "photon" CACHE STRING "Name of the ANARI library (anariLoadLibrary)")
+if(NOT PHOTON_LIBRARY_NAME MATCHES "^[A-Za-z_][A-Za-z0-9_]*$")
+  message(FATAL_ERROR "PHOTON_LIBRARY_NAME '${PHOTON_LIBRARY_NAME}' is not a valid name")
+endif()
+set_target_properties(anari_library_photon PROPERTIES OUTPUT_NAME "anari_library_${PHOTON_LIBRARY_NAME}")
+set_source_files_properties(photon/anari/PhotonLibrary.cpp PROPERTIES
+  COMPILE_DEFINITIONS "PHOTON_LIBRARY_NAME=${PHOTON_LIBRARY_NAME}")
 
 opencode_enable_warnings(anari_library_photon)
 

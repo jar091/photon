@@ -154,10 +154,27 @@ Environment variables: `PHOTON_BACKEND=optix|embree|kokkos` selects the ray trac
 backend, `PHOTON_NUM_THREADS` the number of CPU threads, `PHOTON_VERBOSE=1` prints the
 selected backend.
 
+The CMake option `PHOTON_LIBRARY_NAME` (default `photon`) sets the name of the ANARI library,
+so that builds for different processors can be installed next to each other, for example
+`photon` and `photon_sycl`.
+
 ```bash
 # Render ANARI test scenes (the apps are not built on Windows)
 ./build/app/photon_scene_render --device photon --scene test/instanced_cubes \
   --width 512 --height 512 --spp 64 --output render.ppm
+```
+
+### Intel GPUs (SYCL)
+
+Needs a Kokkos installed with `Kokkos_ENABLE_SYCL` and the compiler it was built with
+(`-DCMAKE_CXX_COMPILER`, `icpx` or the `clang++` of DPC++). The rays are traced by the Kokkos
+BVH, so Embree is not needed:
+
+```bash
+cmake -S . -B build-sycl -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=icpx \
+  -DOPENCODE_ENABLE_CUDA=OFF -DKokkos_DIR=/path/to/kokkos-sycl/lib/cmake/Kokkos \
+  -DPHOTON_ENABLE_EMBREE=OFF -DPHOTON_ENABLE_OIDN=OFF -DPHOTON_LIBRARY_NAME=photon_sycl \
+  -DPHOTON_BUILD_TESTS=OFF -DPHOTON_BUILD_APPS=OFF
 ```
 
 ### Windows

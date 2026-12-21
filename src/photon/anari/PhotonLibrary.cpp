@@ -44,7 +44,13 @@ struct PhotonLibrary : public anari::LibraryImpl
 
 // Define library entrypoint //////////////////////////////////////////////////
 
-extern "C" PHOTON_EXPORT ANARI_DEFINE_LIBRARY_ENTRYPOINT(photon, handle, scb, scbPtr)
+// The macro of the SDK pastes its argument: the name has to be expanded before.
+#ifndef PHOTON_LIBRARY_NAME
+#define PHOTON_LIBRARY_NAME photon
+#endif
+#define PHOTON_DEFINE_ENTRYPOINT(name, handle, scb, scbPtr) ANARI_DEFINE_LIBRARY_ENTRYPOINT(name, handle, scb, scbPtr)
+
+extern "C" PHOTON_EXPORT PHOTON_DEFINE_ENTRYPOINT(PHOTON_LIBRARY_NAME, handle, scb, scbPtr)
 {
   return (ANARILibrary) new photon::anari_device::PhotonLibrary(handle, scb, scbPtr);
 }
